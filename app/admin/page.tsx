@@ -1,0 +1,3 @@
+import {redirect} from 'next/navigation';import {getSession,isAdmin,supabase} from '@/lib/server';import AdminUI from './ui';
+export const dynamic='force-dynamic';
+export default async function AdminPage(){const user=await getSession();if(!user||!isAdmin(user.id))redirect('/');const db=supabase();const [{data:cats},{data:nominees},{data:votes}]=await Promise.all([db.from('categories').select('*').order('sort_order'),db.from('nominees').select('*').order('name'),db.from('votes').select('nominee_id,category_id')]);return <AdminUI categories={cats||[]} nominees={nominees||[]} votes={votes||[]}/>;}
