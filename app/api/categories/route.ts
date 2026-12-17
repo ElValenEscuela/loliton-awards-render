@@ -28,10 +28,14 @@ export async function GET() {
         )
       }))
     });
-  } catch (e) {
+   } catch (e: any) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : 'Error de base de datos' },
+      {
+        error: e?.message || String(e),
+        code: e?.code,
+        details: e?.details,
+        hint: e?.hint
+      },
       { status: 500 }
     );
   }
-}
