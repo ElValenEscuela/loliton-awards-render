@@ -1,3 +1,4 @@
+
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/server';
 
@@ -28,7 +29,8 @@ export async function GET() {
         )
       }))
     });
-   } catch (e: any) {
+
+  } catch (e: any) {
     return NextResponse.json(
       {
         error: e?.message || String(e),
@@ -38,4 +40,7 @@ export async function GET() {
       },
       { status: 500 }
     );
+  }
+}
+
   
