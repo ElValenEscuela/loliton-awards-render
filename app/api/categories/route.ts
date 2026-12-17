@@ -6,46 +6,33 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     const db = supabase();
-    const { data: cats, error } = await db
+
+    const { data: cats, error: categoriesError } = await db
       .from('categories')
-      .select('*')
+      .select('id, name, sort_order')
       .order('sort_order');
 
-    if (error) throw error;
+    if (categoriesError) throw categoriesError;
 
-    // If the database has not been updated with image_url yet,
-    // still return categories and nominees so the voting page works.
-    let nominees: any[] = [];
-    const withImages = await db
+    // Keep the public categories page independent from optional nominee
+    // fields (image_url and clip_url) that may not exist in older databases.
+    const { data: nominees, error: nomineesError } = await db
       .from('nominees')
-      .select('id, category_id, name, image_url, clip_url')
+      .select('id, category_id, name')
       .order('name');
 
-    if (withImages.error) {
-      const missingImageColumn =
-        withImages.error.code === '42703' ||
-        withImages.error.message?.includes('image_url');
-
-      if (!missingImageColumn) throw withImages.error;
-
-      const withoutImages = await db
-        .from('nominees')
-        .select('id, category_id, name, clip_url')
-        .order('name');
-
-      if (withoutImages.error) throw withoutImages.error;
-      nominees = (withoutImages.data || []).map((n: any) => ({
-        ...n,
-        image_url: null,
-      }));
-    } else {
-      nominees = withImages.data || [];
-    }
+    if (nomineesError) throw nomineesError;
 
     return NextResponse.json({
-      categories: (cats || []).map((c: any) => ({
-        ...c,
-        nominees: nominees.filter((n: any) => n.category_id === c.id),
+      categories: (cats || []).map((category: any) => ({
+        ...category,
+        nominees: (nominees || [])
+          .filter((nominee: any) => nominee.category_id === category.id)
+          .map((nominee: any) => ({
+            ...nominee,
+            image_url: null,
+            clip_url: null,
+          })),
       })),
     });
   } catch (e: any) {
