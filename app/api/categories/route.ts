@@ -14,7 +14,7 @@ export async function GET() {
 
     const { data: nominees, error: nomineesError } = await db
       .from('nominees')
-      .select('id, category_id, name, image_url')
+      .select('id, category_id, name, image_url, clip_url')
       .order('name');
     if (nomineesError) throw nomineesError;
 
@@ -23,7 +23,7 @@ export async function GET() {
         ...category,
         nominees: (nominees || [])
           .filter((nominee) => nominee.category_id === category.id)
-          .map((nominee) => ({ ...nominee, clip_url: null })),
+          .map((nominee) => nominee),
       })),
     });
   } catch (e: any) {
