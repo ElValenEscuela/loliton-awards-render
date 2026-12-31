@@ -17,7 +17,7 @@ export default function Home(){
    const vr=await fetch('/api/vote');
    if(vr.ok){
     const vd=await vr.json();
-    setVotes(Object.fromEntries((vd.votes||[]).map((v:{category_id:string;nominee_id:string})=>[v.category_id,v.nominee_id])));
+    setVotes(Object.fromEntries((vd.votes||[]).map((v:{category_id:string;nominee_id:string})=>[v.category_id,v.nominee_id] as [string,string])));
    }
   }
  }
